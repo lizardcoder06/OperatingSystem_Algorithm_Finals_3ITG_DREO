@@ -12,16 +12,16 @@ The application is a standalone desktop simulation tool written in pure Java (st
 ### Directory Structure
 ```
 OperatingSystem_Algorithm_Finals_3ITG_DREO/
-├── .idea/            # IDE metadata
-├── dist/             # Generated executable JAR (e.g., dist/Simulator.jar)
-├── docs/             # Project documentation, figures, and deliverables
-├── src/              # Application source code
-│   ├── cpu/          # CPU scheduling algorithms, models, and interfaces
-│   ├── disk/         # Disk scheduling algorithms, models, and interfaces
-│   └── ui/           # GUI views (Main frame, Gantt chart, Seek path graph, Dialogs)
-├── testdata/         # Sample problem sets and input files
-└── .junie/
-    └── AGENTS.md     # Agent & developer documentation
+|-- .idea/            # IDE metadata
+|-- dist/             # Generated executable JAR (e.g., dist/Simulator.jar)
+|-- docs/             # Project documentation, figures, and deliverables
+|-- src/              # Application source code
+|   |-- cpu/          # CPU scheduling algorithms, models, and interfaces
+|   |-- disk/         # Disk scheduling algorithms, models, and interfaces
+|   \-- ui/           # GUI views (Main frame, Gantt chart, Seek path graph, Dialogs)
+|-- testdata/         # Sample problem sets and input files
+\-- .junie/
+    \-- AGENTS.md     # Agent & developer documentation
 ```
 
 ### Module & Design Principles
