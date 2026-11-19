@@ -1,13 +1,17 @@
 package cpu;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Queue;
 
 /**
  * ============================================================================
  * CPU SCHEDULING ALGORITHM: Round Robin (RR)
  * ============================================================================
  * 
- * Assigned Member: [Input Member Name / Role Here]
+ * Assigned Member: Haiden Elzeq A. Espe / Developer
  * Course / Section: ICS26012 - 3ITG
  * Group: DREO
  * 
@@ -64,29 +68,130 @@ public class RoundRobin implements CPUScheduler {
      * Overloaded schedule method accepting a specific time quantum.
      */
     public CPUScheduleResult schedule(List<Process> processes, int quantum) {
-        // ====================================================================
-        // TODO: PLACE MEMBER IMPLEMENTATION CODE HERE
-        // ====================================================================
-        //
-        // Step-by-step implementation guide:
-        // 1. Create defensive copies of input processes to track remaining burst times.
-        // 2. Initialize simulation time t = 0 and an empty FIFO ready queue.
-        // 3. Loop until all processes have finished:
-        //    a. Check and enqueue newly arrived processes at current time t (sorted by arrival, then PID).
-        //    b. If ready queue is empty:
-        //       - If unfinished processes remain, fast-forward/advance time to next arrival and record idle block.
-        //    c. Dequeue process from ready queue.
-        //    d. Record firstExecutionTime / responseTime if this is the process's first time on CPU.
-        //    e. Execute process for execTime = min(process.remainingTime, quantum).
-        //    f. Advance time t += execTime, record CPUGanttBlock.processBlock(pid, start, start + execTime).
-        //    g. Check for any newly arrived processes during (start, start + execTime] and enqueue them FIRST.
-        //    h. If current process still has remainingTime > 0, enqueue it AFTER new arrivals.
-        //    i. If process completed, set completionTime, turnaroundTime, waitingTime.
-        // 4. Compute aggregate metrics (avg turnaround, avg waiting, avg response, CPU utilization, throughput).
-        // 5. Return new CPUScheduleResult(...).
-        //
-        // ====================================================================
+        if (processes == null || processes.isEmpty()) {
+            return new CPUScheduleResult(
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    0.0, 0.0, 0.0, 0.0, 0.0,
+                    0, 0, 0
+            );
+        }
 
-        return null; // Replace with actual CPUScheduleResult once implemented
+        int effectiveQuantum = Math.max(1, quantum);
+
+        // 1. Create defensive copies and sort by arrivalTime, then numeric PID (tie-breaking rule)
+        List<Process> simProcesses = new ArrayList<>();
+        for (Process p : processes) {
+            simProcesses.add(new Process(p));
+        }
+        simProcesses.sort(Comparator
+                .comparingInt(Process::getArrivalTime)
+                .thenComparingInt(Process::getNumericPid));
+
+        int n = simProcesses.size();
+        int currentTime = 0;
+        int completedCount = 0;
+        int nextArrivalIdx = 0;
+        int totalIdleTime = 0;
+        int totalBusyTime = 0;
+
+        Queue<Process> readyQueue = new ArrayDeque<>();
+        List<CPUGanttBlock> timeline = new ArrayList<>();
+
+        // Enqueue initial processes arriving at t = 0
+        while (nextArrivalIdx < n && simProcesses.get(nextArrivalIdx).getArrivalTime() <= currentTime) {
+            readyQueue.add(simProcesses.get(nextArrivalIdx));
+            nextArrivalIdx++;
+        }
+
+        // 3. Loop until all processes have finished
+        while (completedCount < n) {
+            // b. If ready queue is empty, fast-forward to next arrival and record idle block
+            if (readyQueue.isEmpty()) {
+                int nextArrivalTime = simProcesses.get(nextArrivalIdx).getArrivalTime();
+                if (currentTime < nextArrivalTime) {
+                    timeline.add(CPUGanttBlock.idleBlock(currentTime, nextArrivalTime));
+                    totalIdleTime += (nextArrivalTime - currentTime);
+                    currentTime = nextArrivalTime;
+                }
+                while (nextArrivalIdx < n && simProcesses.get(nextArrivalIdx).getArrivalTime() <= currentTime) {
+                    readyQueue.add(simProcesses.get(nextArrivalIdx));
+                    nextArrivalIdx++;
+                }
+            }
+
+            // c. Dequeue process from ready queue
+            Process current = readyQueue.poll();
+
+            // d. Record firstExecutionTime / responseTime if first time on CPU
+            if (current.getFirstExecutionTime() == -1) {
+                current.setFirstExecutionTime(currentTime);
+                current.setResponseTime(currentTime - current.getArrivalTime());
+            }
+
+            // e. Execute process for execTime = min(remainingTime, quantum)
+            int startTime = currentTime;
+            int execTime = Math.min(current.getRemainingTime(), effectiveQuantum);
+            currentTime += execTime;
+            totalBusyTime += execTime;
+            current.setRemainingTime(current.getRemainingTime() - execTime);
+
+            // f. Record Gantt block
+            timeline.add(CPUGanttBlock.processBlock(current.getPid(), startTime, currentTime));
+
+            // g. Enqueue any newly arrived processes during (startTime, currentTime] FIRST
+            while (nextArrivalIdx < n && simProcesses.get(nextArrivalIdx).getArrivalTime() <= currentTime) {
+                readyQueue.add(simProcesses.get(nextArrivalIdx));
+                nextArrivalIdx++;
+            }
+
+            // h & i. Re-enqueue if remainingTime > 0, otherwise finalize metrics
+            if (current.getRemainingTime() > 0) {
+                readyQueue.add(current);
+            } else {
+                current.setCompletionTime(currentTime);
+                current.setTurnaroundTime(current.getCompletionTime() - current.getArrivalTime());
+                current.setWaitingTime(current.getTurnaroundTime() - current.getBurstTime());
+                completedCount++;
+            }
+        }
+
+        // Sort completed processes back by numeric PID for clean table display
+        simProcesses.sort(Comparator.comparingInt(Process::getNumericPid));
+
+        // 4. Compute aggregate metrics
+        double sumTAT = 0;
+        double sumWT = 0;
+        double sumRT = 0;
+        for (Process p : simProcesses) {
+            sumTAT += p.getTurnaroundTime();
+            sumWT += p.getWaitingTime();
+            sumRT += p.getResponseTime();
+        }
+
+        double avgTurnaroundTime = sumTAT / n;
+        double avgWaitingTime = sumWT / n;
+        double avgResponseTime = sumRT / n;
+        int totalSimulationTime = currentTime;
+        double cpuUtilization = totalSimulationTime > 0
+                ? ((double) totalBusyTime / totalSimulationTime) * 100.0
+                : 0.0;
+        double throughput = totalSimulationTime > 0
+                ? (double) n / totalSimulationTime
+                : 0.0;
+
+        // 5. Return CPUScheduleResult
+        return new CPUScheduleResult(
+                timeline,
+                simProcesses,
+                avgTurnaroundTime,
+                avgWaitingTime,
+                avgResponseTime,
+                cpuUtilization,
+                throughput,
+                totalSimulationTime,
+                totalIdleTime,
+                totalBusyTime
+        );
     }
 }
