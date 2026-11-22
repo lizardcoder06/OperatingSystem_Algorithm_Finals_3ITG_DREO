@@ -1,16 +1,18 @@
 package disk;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
  * ============================================================================
  * DISK SCHEDULING ALGORITHM: Circular SCAN (C-SCAN)
  * ============================================================================
- * 
- * Assigned Member: [Input Member Name / Role Here]
+ *
+ * Assigned Member: Euro Sean Dela Rosa / Developer
  * Course / Section: ICS26012 - 3ITG
  * Group: DREO
- * 
+ *
  * Algorithm Overview & Rules:
  * 1. Head Movement & Boundary Rules (from project guidelines):
  *    - The head moves in a single specified direction (e.g., towards larger cylinders / HIGH,
@@ -37,29 +39,129 @@ public class CSCAN implements DiskScheduler {
 
     @Override
     public DiskScheduleResult schedule(int initialHead, List<Integer> requests, int diskSize, DiskDirection direction) {
-        // ====================================================================
-        // TODO: PLACE MEMBER IMPLEMENTATION CODE HERE
-        // ====================================================================
-        //
-        // Step-by-step implementation guide:
-        // 1. Validate inputs (requests not null/empty, initialHead in [0, diskSize - 1]).
-        // 2. Separate requests into those >= initialHead and < initialHead (or <= and > based on direction).
-        // 3. Sort both groups appropriately:
-        //    - If Direction is HIGH (Ascending):
-        //      a. Service requests >= initialHead in ascending order up to disk boundary (diskSize - 1).
-        //      b. Include boundary (diskSize - 1) in seek sequence if not already at the end.
-        //      c. Jump to boundary 0 (seek distance = (diskSize - 1) - 0).
-        //      d. Service remaining requests < initialHead in ascending order starting from 0.
-        //    - If Direction is LOW (Descending):
-        //      a. Service requests <= initialHead in descending order down to boundary 0.
-        //      b. Include boundary 0 in seek sequence.
-        //      c. Jump to boundary (diskSize - 1).
-        //      d. Service remaining requests > initialHead in descending order.
-        // 4. Calculate step-by-step seek distances, total head movement, and average seek distance.
-        // 5. Return new DiskScheduleResult(...).
-        //
-        // ====================================================================
 
-        return null; // Replace with actual DiskScheduleResult once implemented
+        // ====================================================================
+        // Step 1: Validate the inputs
+        // ====================================================================
+        if (diskSize <= 0) {
+            throw new IllegalArgumentException("Disk size must be greater than 0.");
+        }
+        if (requests == null || requests.isEmpty()) {
+            throw new IllegalArgumentException("Please enter at least one request.");
+        }
+        int lastCylinder = diskSize - 1;
+        if (initialHead < 0 || initialHead > lastCylinder) {
+            throw new IllegalArgumentException("Initial head must be between 0 and " + lastCylinder + ".");
+        }
+        for (int i = 0; i < requests.size(); i++) {
+            int request = requests.get(i);
+            if (request < 0 || request > lastCylinder) {
+                throw new IllegalArgumentException("Request " + request + " is out of range (0 to " + lastCylinder + ").");
+            }
+        }
+        if (direction == null) {
+            direction = DiskDirection.HIGH;
+        }
+
+        // ====================================================================
+        // Step 2: Split the requests into two groups
+        // firstPass  = requests the head meets BEFORE reaching the end boundary
+        // secondPass = requests the head meets AFTER the return jump
+        // ====================================================================
+        List<Integer> firstPass = new ArrayList<Integer>();
+        List<Integer> secondPass = new ArrayList<Integer>();
+
+        for (int i = 0; i < requests.size(); i++) {
+            int request = requests.get(i);
+            if (direction == DiskDirection.HIGH) {
+                if (request >= initialHead) {
+                    firstPass.add(request);
+                } else {
+                    secondPass.add(request);
+                }
+            } else {
+                if (request <= initialHead) {
+                    firstPass.add(request);
+                } else {
+                    secondPass.add(request);
+                }
+            }
+        }
+
+        // ====================================================================
+        // Step 3: Sort both groups
+        // HIGH = smallest to largest, LOW = largest to smallest
+        // ====================================================================
+        Collections.sort(firstPass);
+        Collections.sort(secondPass);
+        if (direction == DiskDirection.LOW) {
+            Collections.reverse(firstPass);
+            Collections.reverse(secondPass);
+        }
+
+        // ====================================================================
+        // Step 4: Build the path the head follows (and a note for each stop)
+        // ====================================================================
+        int endBoundary;
+        int oppositeBoundary;
+        if (direction == DiskDirection.HIGH) {
+            endBoundary = lastCylinder;
+            oppositeBoundary = 0;
+        } else {
+            endBoundary = 0;
+            oppositeBoundary = lastCylinder;
+        }
+
+        List<Integer> path = new ArrayList<Integer>();
+        List<String> notes = new ArrayList<String>();
+
+        path.add(initialHead);
+        notes.add("Start");
+
+        // 4a. Serve the first group
+        for (int i = 0; i < firstPass.size(); i++) {
+            path.add(firstPass.get(i));
+            notes.add("Serve request");
+        }
+
+        // 4b. Travel to the end boundary (skip if the head is already there)
+        int currentPosition = path.get(path.size() - 1);
+        if (currentPosition != endBoundary) {
+            path.add(endBoundary);
+            notes.add("Travel to end boundary");
+        }
+
+        // 4c. Return jump to the opposite boundary (no request is served)
+        path.add(oppositeBoundary);
+        notes.add("Return jump (no service)");
+
+        // 4d. Serve the second group
+        for (int i = 0; i < secondPass.size(); i++) {
+            path.add(secondPass.get(i));
+            notes.add("Serve request");
+        }
+
+        // ====================================================================
+        // Step 5: Compute each step's distance and the total head movement
+        // ====================================================================
+        List<DiskStep> steps = new ArrayList<DiskStep>();
+        int totalHeadMovement = 0;
+
+        for (int i = 1; i < path.size(); i++) {
+            int from = path.get(i - 1);
+            int to = path.get(i);
+            int distance = Math.abs(to - from);
+            totalHeadMovement = totalHeadMovement + distance;
+            steps.add(new DiskStep(i, from, to, distance, notes.get(i)));
+        }
+
+        // Average seek distance = total head movement / number of requests
+        double averageSeekDistance = (double) totalHeadMovement / requests.size();
+
+        // ====================================================================
+        // Step 6: Return the result
+        // ====================================================================
+        return new DiskScheduleResult(initialHead, diskSize, direction, path, steps,
+                totalHeadMovement, averageSeekDistance);
     }
 }
