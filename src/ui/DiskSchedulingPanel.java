@@ -1,5 +1,12 @@
 package ui;
 
+import disk.CSCAN;
+import disk.DiskDirection;
+import disk.DiskScheduleResult;
+import disk.DiskStep;
+import disk.DiskScheduler;
+import disk.SSTF;
+
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +20,18 @@ import javax.swing.table.DefaultTableModel;
  * UI View Panel for Disk Scheduling Algorithms.
  * Provides controls for configuring disk parameters, cylinder requests,
  * visual seek path graph representation, and step-by-step movement tables.
+ *
+ *
+ *
+ *
+ * Student guide:
+ * The bridge between disk input fields and the disk simulation.
+ * How the code works: 
+ * Parses and validates disk inputs, selects SSTF or C-SCAN, runs the simulation, and fills the graph,
+ * step table, and metric labels.
+ * File connections: 
+ * MainFrame hosts this panel. Calls SSTF or CSCAN through DiskScheduler, reads DiskScheduleResult and
+ * DiskStep, and passes the path to SeekPathGraphPanel.
  */
 public class DiskSchedulingPanel extends JPanel {
 
@@ -230,7 +249,7 @@ public class DiskSchedulingPanel extends JPanel {
         tableTitle.setFont(UITheme.FONT_HEADER);
         tableTitle.setForeground(UITheme.TEXT_PRIMARY);
 
-        String[] cols = {"Step #", "From Cylinder", "To Cylinder (Serviced)", "Head Movement (Cylinders)"};
+        String[] cols = {"Step #", "From Cylinder", "To Cylinder", "Head Movement (Cylinders)", "Action"};
         sequenceTableModel = new DefaultTableModel(cols, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -374,7 +393,7 @@ public class DiskSchedulingPanel extends JPanel {
         }
 
         String rawQueue = txtRequestQueue.getText().trim();
-        if (rawQueue.isEmpty()) {
+        if (rawQueue.isEmpty() || rawQueue.replace(",", "").trim().isEmpty()) {
             JOptionPane.showMessageDialog(this,
                     "Please enter cylinder requests in the queue.",
                     "Input Required",
@@ -404,10 +423,24 @@ public class DiskSchedulingPanel extends JPanel {
             }
         }
 
-        // Preview/Placeholder notification for UI phase
-        JOptionPane.showMessageDialog(this,
-                "UI layout verified! Algorithm simulation engine backend will be integrated in the next phase.",
-                "Simulation UI Ready",
-                JOptionPane.INFORMATION_MESSAGE);
+        // The backend stores movement in an int; reject inputs that could overflow it.
+        if ((long) (diskSize - 1) * (requests.size() + 2L) > Integer.MAX_VALUE) {
+            JOptionPane.showMessageDialog(this, "The potential head movement exceeds the supported integer range.",
+                    "Input Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        DiskDirection direction = directionComboBox.getSelectedIndex() == 0 ? DiskDirection.HIGH : DiskDirection.LOW;
+        // The common interface lets either algorithm feed the same graph and table.
+        DiskScheduler scheduler = algorithmComboBox.getSelectedIndex() == 1 ? new CSCAN() : new SSTF();
+        DiskScheduleResult result = scheduler.schedule(initialHead, requests, diskSize, direction);
+        // One result feeds three views: the path graph, movement rows, and summary labels.
+        seekPathGraphPanel.setSeekSequence(result.getDiskSize(), result.getSeekSequence());
+        sequenceTableModel.setRowCount(0);
+        for (DiskStep step : result.getSteps()) {
+            sequenceTableModel.addRow(new Object[]{step.getStepNumber(), step.getFromCylinder(),
+                    step.getToCylinder(), step.getSeekDistance(), step.getDescription()});
+        }
+        lblTotalMovement.setText(String.valueOf(result.getTotalHeadMovement()));
+        lblAvgSeekDistance.setText(String.format("%.2f", result.getAverageSeekDistance()));
     }
 }

@@ -1,5 +1,14 @@
 package ui;
 
+import cpu.CPUGanttBlock;
+import cpu.CPUScheduleResult;
+import cpu.CPUScheduler;
+import cpu.Process;
+import cpu.RoundRobin;
+import cpu.SJFNonPreemptive;
+import java.util.HashSet;
+import java.util.Set;
+
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +22,17 @@ import javax.swing.table.DefaultTableModel;
  * UI View Panel for CPU Scheduling Algorithms.
  * Provides controls for configuring processes, algorithm selection,
  * visual Gantt chart representation, and performance metric tables.
+ *
+ *
+ *
+ * Student guide:
+ * The bridge between the CPU input screen and the CPU algorithms.
+ * How the code works: 
+ * Builds controls, commits edits, validates unique PIDs and numeric values, constructs Process inputs,
+ * runs SJF or Round Robin, and displays chart blocks, result rows, and summary metrics.
+ * File connections: 
+ * MainFrame hosts this panel. Calls SJFNonPreemptive or RoundRobin through CPUScheduler; reads
+ * CPUScheduleResult and converts CPUGanttBlock intervals for GanttChartPanel.
  */
 public class CPUSchedulingPanel extends JPanel {
 
@@ -297,10 +317,10 @@ public class CPUSchedulingPanel extends JPanel {
 
     public void loadSampleData() {
         processTableModel.setRowCount(0);
-        processTableModel.addRow(new Object[]{"P1", 0, 5, 2});
-        processTableModel.addRow(new Object[]{"P2", 1, 3, 1});
-        processTableModel.addRow(new Object[]{"P3", 2, 8, 4});
-        processTableModel.addRow(new Object[]{"P4", 3, 6, 3});
+        processTableModel.addRow(new Object[]{"P1", 0, 7, 0});
+        processTableModel.addRow(new Object[]{"P2", 1, 4, 0});
+        processTableModel.addRow(new Object[]{"P3", 2, 8, 0});
+
     }
 
     public void resetInputs() {
@@ -316,6 +336,12 @@ public class CPUSchedulingPanel extends JPanel {
     }
 
     private void handleRunSimulation() {
+        // Commit the cell currently being edited before reading the input table.
+        if (processTable.isEditing() && !processTable.getCellEditor().stopCellEditing()) return;
+        List<Process> processes = new ArrayList<>();
+        Set<String> ids = new HashSet<>();
+        long totalBurst = 0;
+        int latestArrival = 0;
         // Input validation
         if (processTableModel.getRowCount() == 0) {
             JOptionPane.showMessageDialog(this,
@@ -335,6 +361,10 @@ public class CPUSchedulingPanel extends JPanel {
                 int at = Integer.parseInt(atObj.toString().trim());
                 int bt = Integer.parseInt(btObj.toString().trim());
                 int prio = Integer.parseInt(prioObj.toString().trim());
+                String pid = String.valueOf(processTableModel.getValueAt(i, 0)).trim();
+                if (!pid.matches("P[0-9]+") || Integer.parseInt(pid.substring(1)) < 1 || !ids.add(pid)) {
+                    throw new IllegalArgumentException("Use unique positive PIDs such as P1.");
+                }
 
                 if (at < 0 || bt <= 0 || prio < 0) {
                     JOptionPane.showMessageDialog(this,
@@ -343,19 +373,52 @@ public class CPUSchedulingPanel extends JPanel {
                             JOptionPane.ERROR_MESSAGE);
                     return;
                 }
+                processes.add(new Process(pid, at, bt, prio));
+                totalBurst += bt;
+                latestArrival = Math.max(latestArrival, at);
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this,
-                        "Invalid numeric input at row " + (i + 1) + ". Please enter valid integers.",
+                        "Invalid input at row " + (i + 1) + ". Use valid integers and a unique PID such as P1.",
                         "Input Error",
                         JOptionPane.ERROR_MESSAGE);
                 return;
             }
         }
 
-        // Preview/Placeholder notification for UI phase
-        JOptionPane.showMessageDialog(this,
-                "UI layout verified! Algorithm simulation engine backend will be integrated in the next phase.",
-                "Simulation UI Ready",
-                JOptionPane.INFORMATION_MESSAGE);
+        try {
+            if (totalBurst + latestArrival > Integer.MAX_VALUE) {
+                throw new IllegalArgumentException("Simulation time is too large.");
+            }
+            // Both algorithms share this interface, so the display code is identical.
+            CPUScheduler scheduler = new SJFNonPreemptive();
+            if (algorithmComboBox.getSelectedIndex() == 1) {
+                quantumSpinner.commitEdit();
+                int quantum = ((Number) quantumSpinner.getValue()).intValue();
+                if (quantum < 1 || quantum > 100) {
+                    throw new IllegalArgumentException("Quantum must be from 1 to 100.");
+                }
+                scheduler = new RoundRobin(quantum);
+            }
+            CPUScheduleResult result = scheduler.schedule(processes);
+            // Convert the algorithm's timeline to the chart's drawing model.
+            List<GanttChartPanel.GanttBlock> blocks = new ArrayList<>();
+            for (CPUGanttBlock block : result.getTimeline()) {
+                blocks.add(new GanttChartPanel.GanttBlock(block.getProcessId(), block.getStartTime(),
+                        block.getEndTime(), block.isIdle()));
+            }
+            ganttChartPanel.setTimeline(blocks);
+            resultsTableModel.setRowCount(0);
+            for (Process p : result.getCompletedProcesses()) {
+                resultsTableModel.addRow(new Object[]{p.getPid(), p.getArrivalTime(), p.getBurstTime(),
+                        p.getPriority(), p.getCompletionTime(), p.getTurnaroundTime(), p.getWaitingTime(), p.getResponseTime()});
+            }
+            lblAvgTurnaround.setText(String.format("%.2f", result.getAverageTurnaroundTime()));
+            lblAvgWaiting.setText(String.format("%.2f", result.getAverageWaitingTime()));
+            lblAvgResponse.setText(String.format("%.2f", result.getAverageResponseTime()));
+            lblCpuUtilization.setText(String.format("%.2f", result.getCpuUtilization()));
+            lblThroughput.setText(String.format("%.2f", result.getThroughput()));
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Simulation Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 }

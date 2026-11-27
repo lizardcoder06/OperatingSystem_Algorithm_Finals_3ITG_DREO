@@ -9,6 +9,19 @@ import javax.swing.border.LineBorder;
 /**
  * Main application window for the CPU and Disk Scheduling Simulator.
  * Provides top-level navigation, algorithm module switching, and utility dialogs.
+ *
+ *
+ *
+ *
+ * Student guide:
+ * The starting point and main window of the simulator.
+ * How the code works: 
+ * main() sets the Swing appearance and uses invokeLater() to create the window on Swing's event
+ * thread. initComponents() builds the screen. CardLayout acts like a stack of pages: showCPUView() and
+ * showDiskView() choose the visible page.
+ * File connections: 
+ * Creates CPUSchedulingPanel and DiskSchedulingPanel, opens AboutDialog, and uses UITheme for shared
+ * styles. It delegates calculations to the panels rather than calculating schedules itself.
  */
 public class MainFrame extends JFrame {
 
@@ -147,6 +160,7 @@ public class MainFrame extends JFrame {
         }
 
         SwingUtilities.invokeLater(() -> {
+            // Swing creates and updates windows on its event dispatch thread.
             MainFrame frame = new MainFrame();
             frame.setVisible(true);
         });

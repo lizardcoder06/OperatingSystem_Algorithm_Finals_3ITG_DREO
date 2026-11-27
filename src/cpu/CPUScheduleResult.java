@@ -6,6 +6,20 @@ import java.util.List;
 /**
  * Data model encapsulating the complete output of a CPU scheduling simulation.
  * Contains execution timeline blocks, per-process metrics, and aggregate performance values.
+ *
+ *
+ *
+ * Student guide:
+ * Packages the complete answer from a CPU simulation into one object.
+ * How the code works: 
+ * The constructor stores the timeline, completed processes, averages, utilization, throughput, and
+ * busy/idle/total time. Getters let callers read these values. Null lists become empty lists. The
+ * fields are final, but supplied lists are stored directly and returned by getters, so this is not a
+ * deeply immutable object.
+ * File connections: 
+ * Both implementations of CPUScheduler return this object. It contains CPUGanttBlock and Process
+ * lists. CPUSchedulingPanel reads it to fill the chart, result table, and metric labels; tests read it
+ * to verify answers.
  */
 public class CPUScheduleResult {
 

@@ -33,6 +33,22 @@ import java.util.Queue;
  *    - Response Time = First CPU Execution Time - Arrival Time
  *    - CPU Utilization (%) = (Total Busy Time / Total Simulation Time) * 100
  *    - Throughput = Total Completed Processes / Total Simulation Time
+ *
+ *
+ *
+ * Student guide:
+ * Simulates fair turns on the CPU using a fixed maximum time slice called the quantum.
+ * How the code works: 
+ * Constructors and setTimeQuantum() keep the quantum at least 1; the default is 2. schedule(processes)
+ * delegates to the overload accepting a quantum. The simulation creates fresh Process objects from
+ * input values only, orders arrivals, and uses a first-in-first-out queue. Each turn runs for
+ * min(remaining time, quantum). New arrivals are queued before the unfinished running job is added
+ * back. First response is recorded once; completion metrics are calculated when remaining time reaches
+ * zero.
+ * File connections: 
+ * CPUSchedulingPanel supplies processes and quantum. Implements CPUScheduler and returns
+ * CPUScheduleResult with execution slices. RoundRobinAndCSCANTest checks queue order, idle time, and
+ * repeated runs.
  */
 public class RoundRobin implements CPUScheduler {
 
@@ -82,7 +98,8 @@ public class RoundRobin implements CPUScheduler {
         // 1. Create defensive copies and sort by arrivalTime, then numeric PID (tie-breaking rule)
         List<Process> simProcesses = new ArrayList<>();
         for (Process p : processes) {
-            simProcesses.add(new Process(p));
+            // Copy inputs, not completion state, so a second run starts from scratch.
+            simProcesses.add(new Process(p.getPid(), p.getArrivalTime(), p.getBurstTime(), p.getPriority()));
         }
         simProcesses.sort(Comparator
                 .comparingInt(Process::getArrivalTime)

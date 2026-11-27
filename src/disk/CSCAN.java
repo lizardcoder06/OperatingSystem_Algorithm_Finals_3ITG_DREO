@@ -29,6 +29,30 @@ import java.util.List;
  * 4. Metrics & Formulas:
  *    - Total Head Movement = sum of |h_i - h_{i-1}| across all seek steps starting from initial head.
  *    - Average Seek Distance = Total Head Movement / Number of Serviced Requests.
+ *
+ * Connections:
+ * - Implements {@link DiskScheduler}, so the UI can run it like any other disk algorithm.
+ * - Input: initial head, request list, disk size and {@link DiskDirection}, all read and validated
+ *   by ui.DiskSchedulingPanel from its text fields and direction combo box.
+ * - Output: {@link DiskScheduleResult} with the seek sequence (plotted by ui.SeekPathGraphPanel)
+ *   and {@link DiskStep} rows (listed in the panel's step table, including the return jump).
+ * - Verified by test/RoundRobinAndCSCANTest.java.
+ *
+ *
+ *
+ *
+ * Student guide:
+ * Simulates Circular SCAN: serve requests in one direction, reach the end, wrap around, then continue.
+ * How the code works: 
+ * schedule() validates inputs, defaults a null direction to HIGH, splits requests into before-wrap and
+ * after-wrap groups, and sorts both in the chosen direction. It builds a path starting at the initial
+ * head, adds the end boundary if needed, always adds the opposite boundary as a return jump, then
+ * serves the second group. Adjacent path positions produce DiskStep objects. The return jump counts
+ * toward total movement but does not serve requests. Duplicate requests remain in the path.
+ * File connections: 
+ * Implements DiskScheduler and uses DiskDirection, DiskStep, and DiskScheduleResult. Called directly
+ * by DiskSchedulingPanel. RoundRobinAndCSCANTest checks high/low paths, duplicates, boundaries, jump
+ * recording, and invalid requests.
  */
 public class CSCAN implements DiskScheduler {
 
@@ -156,6 +180,7 @@ public class CSCAN implements DiskScheduler {
         }
 
         // Average seek distance = total head movement / number of requests
+        // Cast to double to preserve fractions; boundary stops are not extra requests.
         double averageSeekDistance = (double) totalHeadMovement / requests.size();
 
         // ====================================================================

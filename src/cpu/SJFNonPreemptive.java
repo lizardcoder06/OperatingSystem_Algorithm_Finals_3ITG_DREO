@@ -1,6 +1,9 @@
 package cpu;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.PriorityQueue;
 
 /**
  * ============================================================================
@@ -28,6 +31,19 @@ import java.util.List;
  *    - Response Time = First CPU Execution Time - Arrival Time
  *    - CPU Utilization (%) = (Total Busy Time / Total Simulation Time) * 100
  *    - Throughput = Total Completed Processes / Total Simulation Time
+ *
+ *
+ *
+ * Student guide:
+ * Implements non-preemptive Shortest Job First scheduling.
+ * How the code works: 
+ * Copies fresh inputs, sorts arrivals, and uses a PriorityQueue ordered by burst, arrival, numeric
+ * PID, then PID text. Only arrived jobs compete. An empty queue records idle time and jumps to the
+ * next arrival. Each chosen process runs its full burst. Calculates completion, turnaround, waiting,
+ * response, averages, utilization, and throughput. Empty inputs produce zero metrics.
+ * File connections: 
+ * Implements CPUScheduler. CPUSchedulingPanel calls it and displays CPUScheduleResult, Process rows,
+ * and CPUGanttBlock intervals. AlgorithmVerificationTest checks its behavior.
  */
 public class SJFNonPreemptive implements CPUScheduler {
 
@@ -38,22 +54,75 @@ public class SJFNonPreemptive implements CPUScheduler {
 
     @Override
     public CPUScheduleResult schedule(List<Process> processes) {
-        // ====================================================================
-        // TODO: PLACE MEMBER IMPLEMENTATION CODE HERE
-        // ====================================================================
-        //
-        // Step-by-step implementation guide:
-        // 1. Create defensive copies of input processes to avoid mutating input list.
-        // 2. Track current simulation time starting at t = 0.
-        // 3. Maintain a ready queue of arrived processes.
-        // 4. Select process with minimum burstTime (apply tie-breaking: arrivalTime, then PID).
-        // 5. If ready queue is empty and processes remain, advance time and record CPUGanttBlock.idleBlock().
-        // 6. Execute selected process to completion, recording CPUGanttBlock.processBlock() and metrics.
-        // 7. Calculate aggregate metrics (avg turnaround, avg waiting, avg response, CPU utilization, throughput).
-        // 8. Return new CPUScheduleResult(...).
-        //
-        // ====================================================================
+        // Copy input values only: running again must start with fresh execution state.
+        List<Process> arrivals = new ArrayList<>();
+        long upperTime = 0;
+        int latestArrival = 0;
+        if (processes != null) {
+            for (Process p : processes) {
+                if (p == null) continue;
+                if (p.getPid() == null || p.getArrivalTime() < 0 || p.getBurstTime() <= 0) {
+                    throw new IllegalArgumentException("Processes need a PID, arrival >= 0 and burst > 0.");
+                }
+                arrivals.add(new Process(p.getPid(), p.getArrivalTime(), p.getBurstTime(), p.getPriority()));
+                upperTime += p.getBurstTime();
+                latestArrival = Math.max(latestArrival, p.getArrivalTime());
+            }
+        }
+        if (upperTime + latestArrival > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Simulation time exceeds the supported integer range.");
+        }
+        arrivals.sort(Comparator.comparingInt(Process::getArrivalTime));
+        // Only arrived jobs enter this queue. The comparator decides who runs next.
+        //READY QUEUE
+        PriorityQueue<Process> ready = new PriorityQueue<>(Comparator
+                .comparingInt(Process::getBurstTime)
+                .thenComparingInt(Process::getArrivalTime)
+                .thenComparingInt(Process::getNumericPid)
+                .thenComparing(Process::getPid));
+        List<CPUGanttBlock> timeline = new ArrayList<>();
+        List<Process> completed = new ArrayList<>();
+        int time = 0, next = 0, busy = 0, idle = 0;
+        double turnaround = 0, waiting = 0, response = 0;
 
-        return null; // Replace with actual CPUScheduleResult once implemented
+
+        while (completed.size() < arrivals.size()) {
+            while (next < arrivals.size() && arrivals.get(next).getArrivalTime() <= time) {
+                ready.add(arrivals.get(next++));
+            }
+            //IDLE TIME
+            if (ready.isEmpty()) {
+                // Skip the empty time gap instead of simulating every idle time unit.
+                int nextTime = arrivals.get(next).getArrivalTime();
+                timeline.add(CPUGanttBlock.idleBlock(time, nextTime));
+                idle += nextTime - time;
+                time = nextTime;
+                continue;
+            }
+            Process current = ready.poll();
+            int start = time;
+            // Non-preemptive: run the entire burst even if a shorter job arrives meanwhile.
+            time += current.getBurstTime();
+            busy += current.getBurstTime();
+            current.setFirstExecutionTime(start);
+            current.setResponseTime(start - current.getArrivalTime());
+            current.setCompletionTime(time);
+            current.setTurnaroundTime(time - current.getArrivalTime());
+            current.setWaitingTime(current.getTurnaroundTime() - current.getBurstTime());
+            current.setRemainingTime(0);
+            timeline.add(CPUGanttBlock.processBlock(current.getPid(), start, time));
+            completed.add(current);
+            turnaround += current.getTurnaroundTime();
+            waiting += current.getWaitingTime();
+            response += current.getResponseTime();
+        }
+        // Floating-point division keeps fractions; empty inputs produce zero metrics.
+        int count = completed.size();
+        return new CPUScheduleResult(timeline, completed,
+                count == 0 ? 0 : turnaround / count,
+                count == 0 ? 0 : waiting / count,
+                count == 0 ? 0 : response / count,
+                time == 0 ? 0 : 100.0 * busy / time,
+                time == 0 ? 0 : (double) count / time, time, idle, busy);
     }
 }
