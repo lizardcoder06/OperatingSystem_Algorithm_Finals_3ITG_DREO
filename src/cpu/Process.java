@@ -15,7 +15,7 @@ package cpu;
  * File connections: 
  * CPUSchedulingPanel creates input Process objects. Both CPU algorithms work on copies and return
  * completed processes through CPUScheduleResult. This class models a job; it does not start a real
- * operating-system process. Priority is stored and displayed but is not a selection rule for the
+ * operating-system process. Priority is stored internally but is not a selection rule for the
  * implemented algorithms.
  */
 public class Process {

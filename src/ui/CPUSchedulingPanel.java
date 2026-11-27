@@ -135,7 +135,7 @@ public class CPUSchedulingPanel extends JPanel {
         headerPanel.add(title, BorderLayout.WEST);
 
         // Process Table
-        String[] columns = {"PID", "Arrival Time", "Burst Time", "Priority"};
+        String[] columns = {"PID", "Arrival Time", "Burst Time"};
         processTableModel = new DefaultTableModel(columns, 0);
         processTable = new JTable(processTableModel);
         UITheme.styleTable(processTable);
@@ -209,7 +209,7 @@ public class CPUSchedulingPanel extends JPanel {
         resultsTitle.setFont(UITheme.FONT_HEADER);
         resultsTitle.setForeground(UITheme.TEXT_PRIMARY);
 
-        String[] resCols = {"PID", "Arrival", "Burst", "Priority", "Completion", "Turnaround", "Waiting", "Response"};
+        String[] resCols = {"PID", "Arrival", "Burst", "Completion", "Turnaround", "Waiting", "Response"};
         resultsTableModel = new DefaultTableModel(resCols, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -298,7 +298,6 @@ public class CPUSchedulingPanel extends JPanel {
     private void updateAlgorithmFields() {
         String selected = (String) algorithmComboBox.getSelectedItem();
         boolean isRR = selected != null && selected.contains("Round Robin");
-        boolean isPriority = selected != null && selected.contains("Priority");
 
         quantumLabel.setVisible(isRR);
         quantumSpinner.setVisible(isRR);
@@ -306,7 +305,7 @@ public class CPUSchedulingPanel extends JPanel {
 
     private void addProcessRow() {
         int nextId = processTableModel.getRowCount() + 1;
-        processTableModel.addRow(new Object[]{"P" + nextId, 0, 1, 1});
+        processTableModel.addRow(new Object[]{"P" + nextId, 0, 1});
     }
 
     private void removeSelectedProcessRow() {
@@ -324,19 +323,19 @@ public class CPUSchedulingPanel extends JPanel {
         }
         processTableModel.setRowCount(0);
 
-        // Each row: PID, Arrival Time, Burst Time, Priority.
+        // Each row: PID, Arrival Time, Burst Time.
         if (algorithmComboBox.getSelectedIndex() == 0) {
             // SJF sample data.
-            processTableModel.addRow(new Object[]{"P1", 0, 7, 0});
-            processTableModel.addRow(new Object[]{"P2", 1, 4, 0});
-            processTableModel.addRow(new Object[]{"P3", 2, 8, 0});
+            processTableModel.addRow(new Object[]{"P1", 0, 7});
+            processTableModel.addRow(new Object[]{"P2", 1, 4});
+            processTableModel.addRow(new Object[]{"P3", 2, 8});
         } else {
             // Round Robin sample data.
-            processTableModel.addRow(new Object[]{"P0", 0, 5, 0});
-            processTableModel.addRow(new Object[]{"P1", 1, 3, 0});
-            processTableModel.addRow(new Object[]{"P2", 2, 1, 0});
-            processTableModel.addRow(new Object[]{"P3", 3, 2, 0});
-            processTableModel.addRow(new Object[]{"P4", 4, 3, 0});
+            processTableModel.addRow(new Object[]{"P0", 0, 5});
+            processTableModel.addRow(new Object[]{"P1", 1, 3});
+            processTableModel.addRow(new Object[]{"P2", 2, 1});
+            processTableModel.addRow(new Object[]{"P3", 3, 2});
+            processTableModel.addRow(new Object[]{"P4", 4, 3});
             quantumSpinner.setValue(2);
         }
     }
@@ -374,29 +373,27 @@ public class CPUSchedulingPanel extends JPanel {
             try {
                 Object atObj = processTableModel.getValueAt(i, 1);
                 Object btObj = processTableModel.getValueAt(i, 2);
-                Object prioObj = processTableModel.getValueAt(i, 3);
 
                 int at = Integer.parseInt(atObj.toString().trim());
                 int bt = Integer.parseInt(btObj.toString().trim());
-                int prio = Integer.parseInt(prioObj.toString().trim());
                 String pid = String.valueOf(processTableModel.getValueAt(i, 0)).trim();
-                if (!pid.matches("P[0-9]+") || Integer.parseInt(pid.substring(1)) < 1 || !ids.add(pid)) {
-                    throw new IllegalArgumentException("Use unique positive PIDs such as P1.");
+                if (!pid.matches("P[0-9]+") || Integer.parseInt(pid.substring(1)) < 0 || !ids.add(pid)) {
+                    throw new IllegalArgumentException("Use unique PIDs such as P0, P1, P2, etc.");
                 }
 
-                if (at < 0 || bt <= 0 || prio < 0) {
+                if (at < 0 || bt <= 0) {
                     JOptionPane.showMessageDialog(this,
-                            "Process at row " + (i + 1) + " has invalid values.\nArrival time >= 0, Burst time > 0, Priority >= 0.",
+                            "Process at row " + (i + 1) + " has invalid values.\nArrival time >= 0, Burst time > 0.",
                             "Validation Error",
                             JOptionPane.ERROR_MESSAGE);
                     return;
                 }
-                processes.add(new Process(pid, at, bt, prio));
+                processes.add(new Process(pid, at, bt));
                 totalBurst += bt;
                 latestArrival = Math.max(latestArrival, at);
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this,
-                        "Invalid input at row " + (i + 1) + ". Use valid integers and a unique PID such as P1.",
+                        "Invalid input at row " + (i + 1) + ". Use valid integers and a unique PID such as P0 or P1.",
                         "Input Error",
                         JOptionPane.ERROR_MESSAGE);
                 return;
@@ -428,7 +425,7 @@ public class CPUSchedulingPanel extends JPanel {
             resultsTableModel.setRowCount(0);
             for (Process p : result.getCompletedProcesses()) {
                 resultsTableModel.addRow(new Object[]{p.getPid(), p.getArrivalTime(), p.getBurstTime(),
-                        p.getPriority(), p.getCompletionTime(), p.getTurnaroundTime(), p.getWaitingTime(), p.getResponseTime()});
+                        p.getCompletionTime(), p.getTurnaroundTime(), p.getWaitingTime(), p.getResponseTime()});
             }
             lblAvgTurnaround.setText(String.format("%.2f", result.getAverageTurnaroundTime()));
             lblAvgWaiting.setText(String.format("%.2f", result.getAverageWaitingTime()));
