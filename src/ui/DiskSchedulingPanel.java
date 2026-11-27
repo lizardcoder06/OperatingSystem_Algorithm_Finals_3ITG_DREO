@@ -321,7 +321,10 @@ public class DiskSchedulingPanel extends JPanel {
     }
 
     private void setupEvents() {
-        algorithmComboBox.addActionListener(e -> updateDirectionVisibility());
+        algorithmComboBox.addActionListener(e -> {
+            updateDirectionVisibility();
+            loadSampleData();
+        });
         updateDirectionVisibility();
     }
 
@@ -337,8 +340,16 @@ public class DiskSchedulingPanel extends JPanel {
 
     public void loadSampleData() {
         txtDiskSize.setText("200");
-        txtInitialHead.setText("53");
-        txtRequestQueue.setText("98, 183, 37, 122, 14, 124, 65, 67");
+        if (algorithmComboBox.getSelectedIndex() == 0) {
+            // SSTF sample data.
+            txtInitialHead.setText("50");
+            txtRequestQueue.setText("82, 170, 43, 140, 24, 16, 190");
+        } else {
+            // C-SCAN sample data: start towards higher cylinders.
+            txtInitialHead.setText("53");
+            txtRequestQueue.setText("98, 183, 37, 122, 14, 124, 65, 67");
+            directionComboBox.setSelectedIndex(0);
+        }
     }
 
     public void resetInputs() {

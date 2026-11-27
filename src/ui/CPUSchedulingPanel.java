@@ -288,7 +288,10 @@ public class CPUSchedulingPanel extends JPanel {
     }
 
     private void setupEvents() {
-        algorithmComboBox.addActionListener(e -> updateAlgorithmFields());
+        algorithmComboBox.addActionListener(e -> {
+            updateAlgorithmFields();
+            loadSampleData();
+        });
         updateAlgorithmFields();
     }
 
@@ -316,11 +319,26 @@ public class CPUSchedulingPanel extends JPanel {
     }
 
     public void loadSampleData() {
+        if (processTable.isEditing()) {
+            processTable.getCellEditor().cancelCellEditing();
+        }
         processTableModel.setRowCount(0);
-        processTableModel.addRow(new Object[]{"P1", 0, 7, 0});
-        processTableModel.addRow(new Object[]{"P2", 1, 4, 0});
-        processTableModel.addRow(new Object[]{"P3", 2, 8, 0});
 
+        // Each row: PID, Arrival Time, Burst Time, Priority.
+        if (algorithmComboBox.getSelectedIndex() == 0) {
+            // SJF sample data.
+            processTableModel.addRow(new Object[]{"P1", 0, 7, 0});
+            processTableModel.addRow(new Object[]{"P2", 1, 4, 0});
+            processTableModel.addRow(new Object[]{"P3", 2, 8, 0});
+        } else {
+            // Round Robin sample data.
+            processTableModel.addRow(new Object[]{"P0", 0, 5, 0});
+            processTableModel.addRow(new Object[]{"P1", 1, 3, 0});
+            processTableModel.addRow(new Object[]{"P2", 2, 1, 0});
+            processTableModel.addRow(new Object[]{"P3", 3, 2, 0});
+            processTableModel.addRow(new Object[]{"P4", 4, 3, 0});
+            quantumSpinner.setValue(2);
+        }
     }
 
     public void resetInputs() {
