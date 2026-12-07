@@ -10,7 +10,6 @@ import java.util.PriorityQueue;
  * CPU SCHEDULING ALGORITHM: Shortest Job First (SJF - Non-Preemptive)
  * ============================================================================
  * 
- * Assigned Member: [Input Member Name / Role Here]
  * Course / Section: ICS26012 - 3ITG
  * Group: DREO
  * 
@@ -31,19 +30,6 @@ import java.util.PriorityQueue;
  *    - Response Time = First CPU Execution Time - Arrival Time
  *    - CPU Utilization (%) = (Total Busy Time / Total Simulation Time) * 100
  *    - Throughput = Total Completed Processes / Total Simulation Time
- *
- *
- *
- * Student guide:
- * Implements non-preemptive Shortest Job First scheduling.
- * How the code works: 
- * Copies fresh inputs, sorts arrivals, and uses a PriorityQueue ordered by burst, arrival, numeric
- * PID, then PID text. Only arrived jobs compete. An empty queue records idle time and jumps to the
- * next arrival. Each chosen process runs its full burst. Calculates completion, turnaround, waiting,
- * response, averages, utilization, and throughput. Empty inputs produce zero metrics.
- * File connections: 
- * Implements CPUScheduler. CPUSchedulingPanel calls it and displays CPUScheduleResult, Process rows,
- * and CPUGanttBlock intervals. AlgorithmVerificationTest checks its behavior.
  */
 public class SJFNonPreemptive implements CPUScheduler {
 

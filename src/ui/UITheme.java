@@ -10,20 +10,6 @@ import javax.swing.border.LineBorder;
 /**
  * UI Theme constants and styling helpers for a clean, modern
  * light white / grey / black minimalistic palette.
- *
- *
- *
- * Student guide:
- * A shared toolbox of colors, fonts, borders, buttons, and table styles.
- * How the code works: 
- * Static constants can be used without constructing a UITheme. Its private constructor prevents
- * instances. createCardBorder() and createSectionBorder() make reusable borders;
- * createPrimaryButton(), createSecondaryButton(), and createNavButton() create FlatButton objects.
- * styleTable() applies common table formatting. FlatButton.paintComponent() chooses colors for hover,
- * press, and navigation selection.
- * File connections: 
- * Used throughout the ui package, including MainFrame, AboutDialog, both scheduling panels, and both
- * graph panels. Changing a shared constant affects the components that use it.
  */
 public final class UITheme {
 

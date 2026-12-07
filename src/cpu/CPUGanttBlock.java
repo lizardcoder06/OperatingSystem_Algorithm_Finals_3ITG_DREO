@@ -12,20 +12,6 @@ package cpu;
  * - Collected into the timeline list of {@link CPUScheduleResult}.
  * - Converted by ui.CPUSchedulingPanel into ui.GanttChartPanel.GanttBlock objects so the
  *   Gantt chart can draw them (the UI keeps its own copy so it never depends on algorithm internals).
- *
- *
- *
- *
- * Student guide:
- * Stores one uninterrupted CPU time interval, either a process run or an idle gap.
- * How the code works: 
- * The constructor stores a label, start time, end time, and idle flag. processBlock() and idleBlock()
- * are factory helpers: named methods that create the appropriate kind of block. Getters expose the
- * interval; getDuration() returns end minus start; toString() formats it for debugging.
- * File connections: 
- * SJFNonPreemptive and RoundRobin create blocks and place them in CPUScheduleResult.
- * CPUSchedulingPanel translates these blocks for GanttChartPanel to draw. A Round Robin process can
- * produce several separate blocks.
  */
 public class CPUGanttBlock {
 

@@ -21,17 +21,7 @@ import javax.swing.table.DefaultTableModel;
  * Provides controls for configuring disk parameters, cylinder requests,
  * visual seek path graph representation, and step-by-step movement tables.
  *
- *
- *
- *
- * Student guide:
- * The bridge between disk input fields and the disk simulation.
- * How the code works: 
- * Parses and validates disk inputs, selects SSTF or C-SCAN, runs the simulation, and fills the graph,
- * step table, and metric labels.
- * File connections: 
- * MainFrame hosts this panel. Calls SSTF or CSCAN through DiskScheduler, reads DiskScheduleResult and
- * DiskStep, and passes the path to SeekPathGraphPanel.
+ * Validates cylinder inputs and runs SSTF or C-SCAN through DiskScheduler.
  */
 public class DiskSchedulingPanel extends JPanel {
 

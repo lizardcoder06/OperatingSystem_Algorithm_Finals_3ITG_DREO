@@ -9,18 +9,8 @@ import javax.swing.*;
  * Visual graph component representing the Disk Head Seek Path.
  * Plots cylinder positions (X-axis) across sequential service steps (Y-axis, top-to-bottom).
  *
- *
- *
- * Student guide:
- * Draws the disk head's journey from cylinder to cylinder.
- * How the code works: 
- * setSeekSequence() stores a copy of the supplied path and requests a redraw. clear() removes the
- * path. paintComponent() maps cylinder numbers to horizontal positions and path indices to vertical
- * positions, then joins the points. Vertical spacing represents step order, not elapsed time.
- * File connections: 
- * DiskSchedulingPanel supplies the seek sequence from DiskScheduleResult. UITheme supplies the drawing
- * styles. Boundary visits and C-SCAN jumps are drawn because they are already present in the supplied
- * sequence.
+ * Vertical spacing represents path order, not elapsed time.
+ * The supplied path includes C-SCAN boundary visits and return jumps.
  */
 public class SeekPathGraphPanel extends JPanel {
 

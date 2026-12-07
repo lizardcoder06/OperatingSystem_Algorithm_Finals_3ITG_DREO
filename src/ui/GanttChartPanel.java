@@ -9,18 +9,7 @@ import javax.swing.*;
  * Visual timeline component representing the CPU Gantt Chart.
  * Displays discrete time intervals for executed processes and idle states.
  *
- *
- *
- * Student guide:
- * Draws the CPU execution timeline as bars whose widths represent time.
- * How the code works: 
- * The nested GanttBlock class holds only drawing data. setTimeline() replaces the bars and requests a
- * redraw. clear() removes them. Swing calls paintComponent() to scale start/end times to pixel
- * positions, draw process bars and idle hatching, and label times.
- * File connections: 
- * CPUSchedulingPanel converts algorithm CPUGanttBlock objects into this panel's GanttBlock objects.
- * Uses UITheme colors and fonts. This class displays an existing schedule; it does not decide which
- * process runs.
+ * Bar widths represent simulated durations. Schedules are supplied by the CPU panel.
  */
 public class GanttChartPanel extends JPanel {
 

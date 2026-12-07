@@ -3,20 +3,8 @@ package cpu;
 /**
  * Model representing a CPU scheduling process unit with execution and timing metrics.
  *
- *
- *
- * Student guide:
- * Stores one simulated CPU job, including its input values and computed timing results.
- * How the code works: 
- * Constructors accept PID, arrival time, burst time, and optionally priority. The copy constructor
- * copies all fields, including tracking fields. Getters read values and setters update timing results.
- * A value of -1 for first execution or response means execution has not been recorded. getNumericPid()
- * extracts digits so P2 sorts before P10. toString() gives a readable debug summary.
- * File connections: 
- * CPUSchedulingPanel creates input Process objects. Both CPU algorithms work on copies and return
- * completed processes through CPUScheduleResult. This class models a job; it does not start a real
- * operating-system process. Priority is stored internally but is not a selection rule for the
- * implemented algorithms.
+ * A first-execution or response time of -1 means the process has not run.
+ * Priority is stored for input compatibility but is not used by SJF or Round Robin.
  */
 public class Process {
 
@@ -46,7 +34,7 @@ public class Process {
     }
 
     /**
-     * Copy constructor to create a fresh copy for simulation runs.
+     * Copies input values and the current execution state.
      */
     public Process(Process other) {
         this.pid = other.pid;

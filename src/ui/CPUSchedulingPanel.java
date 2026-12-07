@@ -23,16 +23,7 @@ import javax.swing.table.DefaultTableModel;
  * Provides controls for configuring processes, algorithm selection,
  * visual Gantt chart representation, and performance metric tables.
  *
- *
- *
- * Student guide:
- * The bridge between the CPU input screen and the CPU algorithms.
- * How the code works: 
- * Builds controls, commits edits, validates unique PIDs and numeric values, constructs Process inputs,
- * runs SJF or Round Robin, and displays chart blocks, result rows, and summary metrics.
- * File connections: 
- * MainFrame hosts this panel. Calls SJFNonPreemptive or RoundRobin through CPUScheduler; reads
- * CPUScheduleResult and converts CPUGanttBlock intervals for GanttChartPanel.
+ * Validates process inputs, runs the selected CPUScheduler, and displays its result.
  */
 public class CPUSchedulingPanel extends JPanel {
 

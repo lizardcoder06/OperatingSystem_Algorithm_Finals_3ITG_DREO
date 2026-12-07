@@ -5,19 +5,6 @@ import java.util.List;
 /**
  * Standard interface for Disk scheduling algorithm implementations.
  * Enables decoupled simulation logic and plug-and-play UI integration.
- *
- *
- *
- * Student guide:
- * Defines the shared method signatures for disk scheduling algorithms.
- * How the code works: 
- * schedule() takes the starting head, requested cylinders, disk size, and direction, and promises a
- * DiskScheduleResult. getAlgorithmName() provides a display label. The interface itself does not
- * choose a route.
- * File connections: 
- * CSCAN and SSTF declare that they implement this interface, although SSTF is unfinished. Uses
- * DiskDirection and DiskScheduleResult. The current DiskSchedulingPanel constructs CSCAN directly
- * instead of storing a DiskScheduler variable.
  */
 public interface DiskScheduler {
 

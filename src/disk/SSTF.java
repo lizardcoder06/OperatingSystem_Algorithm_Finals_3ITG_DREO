@@ -8,7 +8,6 @@ import java.util.List;
  * DISK SCHEDULING ALGORITHM: Shortest Seek Time First (SSTF)
  * ============================================================================
  *
- * Assigned Member: [Input Member Name / Role Here]
  * Course / Section: ICS26012 - 3ITG
  * Group: DREO
  *
@@ -28,20 +27,6 @@ import java.util.List;
  * Error codes (thrown as IllegalArgumentException, message starts with the code):
  *    E01 invalid disk size | E02 empty/null request queue | E03 initial head out of range
  *    E04 null request value | E05 request out of range
- *
- *
- *
- * Student guide:
- * Simulates Shortest Seek Time First by repeatedly choosing the nearest pending cylinder.
- * How the code works: 
- * schedule() validates inputs, copies requests, and scans the pending list for the smallest distance
- * from the current head. Equal distances favor the lower cylinder. A second scan identifies ties for
- * readable descriptions. Each chosen request produces a DiskStep; removing it by index preserves other
- * duplicates. The method totals movement and returns the average. validate() throws coded E01-E05
- * input errors. Direction is recorded but does not affect selection.
- * File connections: 
- * Implements DiskScheduler and returns DiskScheduleResult containing DiskStep objects.
- * DiskSchedulingPanel selects SSTF or CSCAN through the shared interface and displays the result.
  */
 public class SSTF implements DiskScheduler {
 

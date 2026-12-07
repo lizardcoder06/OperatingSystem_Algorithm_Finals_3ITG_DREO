@@ -9,17 +9,7 @@ import javax.swing.border.LineBorder;
  * About Dialog displaying project background, course information,
  * group metadata, and team member roles.
  *
- *
- *
- * Student guide:
- * Displays course, project, and team information in a popup window.
- * How the code works: 
- * The constructor creates a modal dialog, meaning the parent window waits until it closes.
- * initComponents() builds the content; addInfoRow() and addMemberItem() avoid repeating layout code.
- * The Close button calls dispose() to close this dialog.
- * File connections: 
- * MainFrame opens it and passes itself as the parent. UITheme supplies its styles. It has no
- * scheduling responsibilities; some member labels are still placeholders.
+ * The dialog is modal; Close disposes it and returns control to MainFrame.
  */
 public class AboutDialog extends JDialog {
 
