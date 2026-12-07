@@ -62,8 +62,7 @@ public class AboutDialog extends JDialog {
 
         addInfoRow(cardPanel, "Course / Section:", "ICS26012 - 3ITG");
         addInfoRow(cardPanel, "Term:", "1st Semester, AY 2026 - 2027");
-        addInfoRow(cardPanel, "Facilitator:", "Asst. Prof. Bernard G. Sanidad, DIT, DBA");
-        addInfoRow(cardPanel, "Group Name:", "DREO (3ITG)");
+        addInfoRow(cardPanel, "Facilitator:", "Asst. Prof. Eugenia Zhuo");
 
         cardPanel.add(Box.createVerticalStrut(12));
         JLabel memberHeader = new JLabel("Project Team Members & Roles:");
@@ -73,10 +72,10 @@ public class AboutDialog extends JDialog {
         cardPanel.add(memberHeader);
         cardPanel.add(Box.createVerticalStrut(6));
 
-        addMemberItem(cardPanel, "- Austin Dreo", "Team Leader / Integration");
-        addMemberItem(cardPanel, "- Group Member 2", "Documentation Lead");
-        addMemberItem(cardPanel, "- Group Member 3", "Video Lead");
-        addMemberItem(cardPanel, "- Group Member 4", "Testing Lead");
+        addMemberItem(cardPanel, "- Austin Reyes", "Team Leader / Integration");
+        addMemberItem(cardPanel, "- Luis Ocampo", "Documentation Lead");
+        addMemberItem(cardPanel, "- Euro Dela Rosa", "Video Lead");
+        addMemberItem(cardPanel, "- Haiden Espe", "Testing Lead");
 
         // Bottom Close Button
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
