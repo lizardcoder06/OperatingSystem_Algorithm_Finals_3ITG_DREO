@@ -86,7 +86,7 @@ public class SJFNonPreemptive implements CPUScheduler {
                 continue;
             }
             Process current = ready.poll();
-            int start = time;
+            int start = time;   
             // Non-preemptive: run the entire burst even if a shorter job arrives meanwhile.
             time += current.getBurstTime();
             busy += current.getBurstTime();

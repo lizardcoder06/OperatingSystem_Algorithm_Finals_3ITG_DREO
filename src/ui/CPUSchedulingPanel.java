@@ -317,9 +317,11 @@ public class CPUSchedulingPanel extends JPanel {
         // Each row: PID, Arrival Time, Burst Time.
         if (algorithmComboBox.getSelectedIndex() == 0) {
             // SJF sample data.
-            processTableModel.addRow(new Object[]{"P1", 0, 7});
-            processTableModel.addRow(new Object[]{"P2", 1, 4});
-            processTableModel.addRow(new Object[]{"P3", 2, 8});
+            processTableModel.addRow(new Object[]{"P0", 0, 5});
+            processTableModel.addRow(new Object[]{"P1", 1, 3});
+            processTableModel.addRow(new Object[]{"P2", 2, 1});
+            processTableModel.addRow(new Object[]{"P3", 3, 2});
+            processTableModel.addRow(new Object[]{"P4", 4, 3});
         } else {
             // Round Robin sample data.
             processTableModel.addRow(new Object[]{"P0", 0, 5});
